@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Havelland Missing Links</title>
+<meta name="description" content="A concept sketch for a community observatory west of Berlin: a night map that follows AI and cloud services toward the data centers and towns behind them, and shows where the public record breaks.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Follow the cloud down to the ground">
+<meta property="og:description" content="A concept sketch for a community observatory west of Berlin: a night map that follows AI and cloud services toward the data centers and towns behind them, and shows where the public record breaks.">
+<meta property="og:url" content="https://zen-lizhen.github.io/havelland-missing-links/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a quiet observatory at night, written for anyone who walks up to it
+   IDEA   the world seen from Berlin through a log-distance lens: lines of light leave a known place and dissolve into fog where the record ends
+   PICTURE one lens, Havelland and Berlin at the centre and the planet wrapped around them; glowing arcs; fog for every place nobody will name
+   COLOUR plum-black night, rose light for flows, lavender fog for the unknown; record blue and resident amber in the trail
+   TYPE   Inter Tight light for titles, Inter for reading
+   LAYOUT laptop: title, two doors and choices over the lens, the trail beside it. phone: title, doors, choices, lens, trail */
+:root{color-scheme:dark;--bg:#0f0913;--bg2:#150c19;--card:#1c1221;--ink:#f3ebf5;--soft:#bcafc3;--dim:#8a7c92;--line:#30233a;--rose:#ff8fa3;--rec:#8fb8ff;--recsoft:#1b2944;--res:#ffa77f;--void:#000;--voidedge:#e9deee;--open:#251b2b;--openedge:#77697f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-family:"Inter Tight",Inter,system-ui,sans-serif;text-wrap:balance}
+h1{font-weight:300;font-size:clamp(26px,2.7vw,36px);line-height:1.08;letter-spacing:-.02em}
+h2{font-weight:300;font-size:clamp(22px,2vw,28px);line-height:1.12;letter-spacing:-.015em}
+h3{font-weight:500;font-size:16px;line-height:1.3}
+a{color:var(--rec)}
+button,select,textarea{font:inherit}
+button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);height:100vh;height:100dvh}
+.stage{position:relative;display:flex;flex-direction:column;min-height:0}
+.bar{padding:20px 24px 4px;display:grid;gap:12px}
+.note{margin:6px 0 0;color:var(--soft);font-size:13px}
+.modes{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;justify-self:start}
+.mode{min-height:40px;padding:8px 18px;border:0;border-radius:999px;background:transparent;color:var(--soft);font-weight:500;font-size:14px;cursor:pointer}
+.mode[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pick{color:var(--soft);font-size:13px;margin-right:4px}
+.chips button{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font-size:13.5px;cursor:pointer}
+.chips button:hover{border-color:var(--dim)}
+.chips button[aria-pressed=true]{border-color:var(--rose);color:#fff;background:rgba(255,143,163,.13);box-shadow:0 0 14px rgba(255,143,163,.28)}
+.lens{position:relative;flex:1;min-height:340px}
+.lens canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.key{position:absolute;left:20px;bottom:14px;margin:0;padding:0;list-style:none;font-size:12px;line-height:1.35;color:var(--soft);display:grid;gap:4px;max-width:250px;pointer-events:none}
+.key li{display:flex;gap:8px;align-items:center}
+.key i{flex:none;display:inline-block;width:22px;height:12px}
+.kp{background:radial-gradient(circle,#fff 0 2px,rgba(255,143,163,.7) 3px,transparent 6px)}
+.kf{background:radial-gradient(ellipse,rgba(179,162,214,.75),transparent 70%)}
+.kl{height:3px!important;border-radius:2px;background:linear-gradient(90deg,rgba(255,143,163,.35),#ffe0e6,rgba(255,143,163,.35))}
+.kd{height:2px!important;background:repeating-linear-gradient(90deg,var(--rose) 0 5px,transparent 5px 9px)}
+.kr{height:12px;border-radius:50%;border:1px dashed rgba(243,235,245,.35)}
+.panel{background:var(--bg2);border-left:1px solid var(--line);overflow-y:auto;padding:24px 26px 30px}
+.kick{margin:0 0 6px;color:var(--rose);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.sub{color:var(--soft);margin:6px 0 12px}
+.sum{margin:0 0 18px;padding:10px 14px;border-left:3px solid var(--rose);background:var(--card);font:500 16px/1.4 "Inter Tight",Inter,sans-serif}
+.route{list-style:none;margin:0;padding:0}
+.st{position:relative;padding:2px 6px 16px 40px;border-radius:4px;transition:opacity .5s ease,transform .5s ease,background-color .3s}
+.st:focus{outline:none}
+.st::before{content:"";position:absolute;left:11px;top:0;bottom:0;border-left:3px solid var(--dim)}
+.st:first-child::before{top:12px}
+.st:last-child::before{bottom:auto;height:12px}
+.st.gap::before{border-left-style:dashed;border-left-color:var(--openedge)}
+.st.flash{background:rgba(179,162,214,.12)}
+.mk{position:absolute;left:1px;top:0;width:24px;height:24px}
+.it{margin:5px 0 7px;font-size:14px;line-height:1.5}
+.chip{display:inline-flex;align-items:center;font-weight:600;font-size:12px;margin-right:6px;white-space:nowrap}
+.sw{width:18px;height:11px;flex:none;margin:0 5px 0 0}
+.held{font-weight:600}
+.ask{display:block;color:var(--soft);font-style:italic;margin-top:2px}
+.src{font-size:12px;text-decoration:none;margin-left:4px;white-space:nowrap;vertical-align:1px}
+.jump{margin:6px 0 0;min-height:40px;padding:8px 16px;border:1px solid var(--rose);color:var(--rose);background:transparent;border-radius:999px;cursor:pointer;font-weight:500}
+.k-you{fill:#fff;stroke:var(--bg)}
+.k-record{fill:var(--rec)}
+.k-claim{fill:var(--recsoft);stroke:var(--rec);stroke-width:1.5}
+.k-res{fill:var(--res)}
+.k-inf{fill:url(#hatch);stroke:var(--rec);stroke-width:1.2;stroke-dasharray:3 2}
+.k-spec{fill:var(--bg2);stroke:var(--soft);stroke-width:1.5;stroke-dasharray:4 2}
+.k-miss{fill:var(--void);stroke:var(--voidedge);stroke-width:1.2;stroke-dasharray:3 3}
+.k-open{fill:var(--open);stroke:var(--openedge);stroke-width:1.2;stroke-dasharray:1 3}
+.reg,.nf{margin:8px 0 8px;padding:12px 14px;border-radius:4px;font-size:13.5px}
+.reg{background:var(--card);border:1px solid var(--line)}
+.reg p{margin:0 0 8px}
+.regbar{display:flex;height:12px;gap:2px;margin:4px 0 8px}
+.regbar i{display:block}
+.u-p{background:var(--rec)}
+.u-r{background:var(--void);box-shadow:inset 0 0 0 1px var(--voidedge)}
+.u-u{background:var(--open);box-shadow:inset 0 0 0 1px var(--openedge)}
+.regk{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--soft);font-size:12.5px}
+.regk b{color:var(--ink);font-variant-numeric:tabular-nums}
+.nf{border:1px dashed var(--res);display:grid;gap:8px}
+.nf label{display:grid;gap:4px;font-weight:600}
+.nf textarea,.nf select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px 10px;font-size:14px}
+.nf textarea{min-height:64px;resize:vertical}
+.nfrow{display:flex;gap:8px;flex-wrap:wrap}
+.nfrow select{flex:1;min-height:40px}
+.add{min-height:40px;padding:8px 16px;border:0;border-radius:999px;background:var(--res);color:#1a0d07;font-weight:600;cursor:pointer}
+.fine{margin:0;color:var(--soft);font-size:12.5px}
+.del{margin-left:6px;padding:0 10px;min-height:28px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--soft);font-size:12px;cursor:pointer}
+.more{margin-top:16px;border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+.more summary{cursor:pointer;color:var(--soft);font-weight:500;padding:6px 0}
+.more ol,.more ul{padding-left:24px;margin:8px 0 0}
+.more li{margin:0 0 6px}
+.more li.flash{background:rgba(143,184,255,.14)}
+.legend{list-style:none;padding:0!important}
+.legend li{display:flex;align-items:flex-start}
+.legend .sw{margin-top:4px}
+.foot{color:var(--dim);font-size:12.5px;margin:16px 0 0}
+.route .st{opacity:0;transform:translateY(6px)}
+.in .route .st{opacity:1;transform:none;transition-delay:calc(var(--d)*90ms),calc(var(--d)*90ms),0s}
+@media(max-width:900px){.app{display:block;height:auto}.stage{display:block}.lens{height:min(108vw,620px)}.key{position:static;padding:6px 20px 18px;max-width:none;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.panel{border-left:0;border-top:1px solid var(--line);overflow:visible}}
+@media(max-width:520px){.bar{padding:16px 16px 4px}.panel{padding:20px 16px 26px}.modes{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;justify-self:stretch}.mode{border-radius:10px;padding:8px 10px;line-height:1.25}}
+@media(prefers-reduced-motion:reduce){.route .st,.in .route .st{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--recsoft)"/><rect width="2" height="6" style="fill:var(--rec)"/></pattern>
+</defs></svg>
+<div class="app">
+<section class="stage" aria-label="Map">
+<header class="bar">
+<div><h1>Follow the cloud down to the ground</h1><p class="note">Concept sketch for a community observatory west of Berlin. Facts as of 7 December 2026; positions approximate.</p></div>
+<div class="modes" id="modes" role="group" aria-label="Start from">
+<button type="button" class="mode" data-mode="res" aria-pressed="true">I live near a data center</button>
+<button type="button" class="mode" data-mode="use" aria-pressed="false">I use AI and the cloud</button>
+</div>
+<div class="chips" id="chips" role="group" aria-labelledby="pick"></div>
+</header>
+<div class="lens" id="lens">
+<canvas id="base" aria-hidden="true"></canvas>
+<canvas id="fx" role="img" aria-label="Map"></canvas>
+</div>
+<ul class="key">
+<li><i class="kp"></i>A known place</li>
+<li><i class="kf"></i>Fog: somewhere in here; where exactly is not public</li>
+<li><i class="kl"></i>Line weight is illustrative: usage is not published</li>
+<li><i class="kd"></i>Dashed: speculation</li>
+<li><i class="kr"></i>Circle: close-up of the area west of Berlin</li>
+</ul>
+</section>
+<aside class="panel" id="panel">
+<p class="kick" id="kick"></p>
+<h2 id="pname"></h2>
+<p class="sub" id="psub"></p>
+<p class="sum" id="psum" aria-live="polite"></p>
+<ol class="route" id="route"></ol>
+<details class="more"><summary>How to read the trail</summary><ul class="legend" id="legend"></ul></details>
+<details class="more" id="srcbox"><summary id="srcsum">Sources</summary><ol id="srcs"></ol></details>
+<p class="foot">Concept sketch built from the public sources listed. Not affiliated with any company or organization named.</p>
+</aside>
+</div>
+<script>window.echarts={registerMap:function(n,g){window.__world=g}};</script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js"></script>
+<script>
+{
+const S=[
+["s1","Wustermark: notes from the first public workshop on a data center project (11 Jul 2023)","https://www.wustermark.de/fileadmin/user_upload/aktuelle_Projekte/Rechenzentrum/2023-07-11_Dokumentation_1._Workshop.pdf"],
+["s2","Wustermark: planners' presentation on architecture and technology","https://www.wustermark.de/fileadmin/user_upload/aktuelle_Projekte/Rechenzentrum/03_01_Praesentation_TTSP_HWP_Architektur_Technik.pdf"],
+["s3","Environmental impact assessment, Virtus Wustermark 1 GmbH, section 14 (20 Dec 2024)","https://uvp-verbund.de/documents-ige-ng/igc_bb/358782d6-e594-4884-81d3-4391a473cebc/Virtus%20Wustermark%201%20GmbH_V1_20-12-2024_Abschnitt-14.pdf"],
+["s4","Baxtel: Virtus starts on 204 MW campus near Berlin","https://baxtel.com/news/virtus-starts-on-204mw-data-center-campus-near-berlin"],
+["s5","DCD: Virtus plans 300 MW campus outside Berlin","https://datacenterdynamics.com/en/news/virtus-plans-300mw-data-center-campus-outside-berlin-germany/"],
+["s6","Nauen: zoning plan for the data center, summary statement (Mar 2025)","https://www.nauen.de/media/9004/rz_zusammenfassende-erklaerung-120325.pdf"],
+["s7","Entwicklungsstadt: groundwork begins for the maincubes campus in Nauen","https://www.entwicklungsstadt.de/spatenstich-in-nauen-vorbereitende-arbeiten-fuer-das-maincubes-rechenzentrum-haben-begonnen/"],
+["s8","Blackridge Research: maincubes BER02 project profile","https://www.blackridgeresearch.com/project-profiles/maincubes-ber02-berlin-data-center-facility-location-nauen-cost-contractors-developers-current-status-details"],
+["s9","PeeringDB facility database (searched 7 Dec 2026)","https://www.peeringdb.com"],
+["s10","Amazon: AWS launches the AWS European Sovereign Cloud (Jan 2026)","https://press.aboutamazon.com/aws/2026/1/aws-launches-aws-european-sovereign-cloud-and-announces-expansion-across-europe"],
+["s11","AWS News Blog: Opening the AWS European Sovereign Cloud","https://aws.amazon.com/blogs/aws/opening-the-aws-european-sovereign-cloud"],
+["s12","Tagesspiegel Background: the new AWS cloud is used through existing contracts (headline)","https://background.tagesspiegel.de/digitalisierung-und-ki/briefing/neue-aws-cloud-wird-ueber-bestehende-vertraege-genutzt"],
+["s13","Rechenzentrumsregister, Germany's data center register: annual reports","https://rechenzentrumsregister.bund.de/de/annual-reports/"],
+["s14","Umweltbundesamt on the data center register","https://www.umweltbundesamt.de/themen/rechenzentrumsregister-daten-widerlegen-hohe"],
+["s15","netzpolitik.org: Intransparente Rechenzentren (Aug 2026)","https://netzpolitik.org/2026/intransparente-rechenzentren-ein-armutszeugnis-fuer-die-bundesregierung/"],
+["s16","PeeringDB: Connaxion BER01 (Lützow)","https://www.peeringdb.com/fac/445"],
+["s17","PeeringDB: NTT Berlin 1 Data Center (BER1)","https://www.peeringdb.com/fac/478"],
+["s18","AWS: global infrastructure, regions and availability zones","https://aws.amazon.com/about-aws/global-infrastructure/regions_az/"],
+["s19","Google Cloud blog: Berlin-Brandenburg region is now open (Aug 2023)","https://cloud.google.com/blog/products/infrastructure/berlin-brandenburg-google-cloud-region-is-now-open"],
+["s20","Microsoft Learn: list of Azure regions","https://learn.microsoft.com/azure/reliability/regions-list"],
+["s21","Built In: OpenAI's cloud deals","https://builtin.com/articles/openai-cloud-deals"],
+["s22","DCD: OpenAI signs $38bn multi-year agreement with AWS","https://www.datacenterdynamics.com/en/news/openai-signs-38bn-multi-year-agreement-with-aws-for-access-to-nvidia-gb200s-and-gb300s/"],
+["s23","ChannelPartner: Bechtle signs another framework contract with the federal government","https://www.channelpartner.de/article/3903654/bechtle-schliesst-weiteren-rahmenvertrag-mit-dem-bund.html"],
+["s24","Tagesspiegel Background: contract awarded for a sovereign AI cloud","https://background.tagesspiegel.de/digitalisierung-und-ki/monitoring/bmds-erteilt-zuschlag-fuer-souveraene-ki-cloud"],
+["s25","CIO.de: Google will not build its own data center in Brandenburg after all","https://www.cio.de/article/4023160/google-baut-doch-kein-eigenes-rechenzentrum-in-brandenburg.html"]
+];
+const SI={};S.forEach((s,i)=>{SI[s[0]]=i+1});
+const K={record:["Record","a public document or database"],claim:["Claimed","what a company or the press says, not checked"],res:["Residents","what people living there asked or saw"],inf:["Inference","reasoned from the record, not documented"],spec:["Speculation","a possibility worth asking about, not a finding"],miss:["Missing","exists but is not public; names who holds it"],open:["Open","not known yet, or not checked yet"]};
+const RANK=["record","claim","res","inf","spec","open","miss"];
+const RS=["What it costs here","The building","Who owns it","Who's inside","What it powers","Who pays for it"];
+const US=["You","The cloud it runs on","The region","The building","The town","What the town paid"];
+const NOT_INSIDE={k:"miss",t:"Tenants are not disclosed. The site is not in PeeringDB (checked 7 Dec 2026), and the national register never records tenants.",h:"the operator",s:["s9","s13"],q:"Which companies rent space here?"};
+const CAMPUS_GUESS={k:"spec",t:"The fogs on the map are guesses at where its users could be: around Berlin, across Germany and Europe, perhaps farther."};
+const CAMPUS_FOG={local:"Around Berlin?",de:"Germany?",eu:"Europe?",far:"Beyond Europe?"};
+const HUB_FOG={local:"Screens around Berlin?",de:"Germany?",eu:"Europe?"};
+const SITES=[
+{id:"virtus",btn:"Virtus, Wustermark",name:"Virtus campus, Wustermark",type:"campus",sub:"Under construction in Wustermark, Havelland.",sum:"Its lines leave Wustermark and end in fog: who it will power is not public. The trail breaks at who's inside.",go:"use:ai",wh:"the operator and its tenants",fog:CAMPUS_FOG,arcs:[["virtus","local",2,"inf"],["virtus","de",4,"inf"],["virtus","eu",3,"inf"],["virtus","far",1.5,"spec"]],st:[
+[{k:"record",t:"Diesel backup generators are covered in the environmental impact assessment.",s:["s3"]},{k:"res",t:"At a 2023 town workshop, residents asked whether it would run on renewable power, and whether the generators could burn something cleaner than diesel.",s:["s1"]},{k:"claim",t:"Planners' presentation: a closed cooling loop with no evaporation, so no water supply is needed.",s:["s2"]},{k:"open",t:"Energy and water figures: nothing to report until it runs. Grid upgrade costs, subsidies and noise: not yet checked."}],
+[{k:"record",t:"Campus site in Wustermark, about 30 km west of central Berlin.",s:["s3"]},{k:"claim",t:"Size quoted as 204 MW of server load or as a 300 MW campus. The sources disagree.",s:["s4","s5"]},{k:"inf",t:"Wustermark has more than one data center project, so the town's workshop papers may belong to another one.",s:["s1","s2"]}],
+[{k:"record",t:"Project company \"Virtus Wustermark 1 GmbH\", named in the environmental impact assessment (Dec 2024).",s:["s3"]},{k:"open",t:"Parent companies not yet traced in the company register."}],
+[NOT_INSIDE],
+[{k:"inf",t:"Campuses this size are usually rented to large cloud or AI companies."},CAMPUS_GUESS,{k:"miss",t:"Which services will run here, and for whom.",h:"the operator and its tenants",q:"Which services will run in Wustermark, and for which customers?"}],
+[{k:"miss",t:"Who pays for the capacity, and on what terms.",h:"the operator and its tenants"}]]},
+{id:"maincubes",btn:"maincubes, Nauen",name:"maincubes BER02, Nauen",type:"campus",sub:"Under construction in Nauen, Havelland, joined to Wustermark by a new power line.",sum:"Its lines leave Nauen and end in fog: who it will power is not public. The trail breaks at who's inside.",go:"use:ai",wh:"the operator and its tenants",fog:CAMPUS_FOG,arcs:[["maincubes","local",2,"inf"],["maincubes","de",4,"inf"],["maincubes","eu",3,"inf"],["maincubes","far",1.5,"spec"]],st:[
+[{k:"claim",t:"A 200 MW grid agreement from 2027, a new 110 kV substation, and a 6 km private cable to the Wustermark substation.",s:["s7","s8"]},{k:"record",t:"A noise assessment was prepared for the zoning plan (not yet read).",s:["s6"]},{k:"open",t:"Energy and water figures: nothing to report before 2028."}],
+[{k:"record",t:"Zoning plan for the data center: public comment from 26 Mar to 29 Apr 2024, summary statement in Mar 2025.",s:["s6"]},{k:"claim",t:"Six buildings and 144 to 186 MW of server load. Groundwork began on 25 Mar 2026; completion is planned for Q3 2028.",s:["s7","s8"]}],
+[{k:"claim",t:"Operator: maincubes.",s:["s7"]},{k:"open",t:"Project company and parent companies not yet checked."}],
+[NOT_INSIDE],
+[{k:"inf",t:"Campuses this size are usually rented to large cloud or AI companies."},CAMPUS_GUESS,{k:"miss",t:"Which services will run here, and for whom.",h:"the operator and its tenants",q:"Which services will run in Nauen, and for which customers?"}],
+[{k:"miss",t:"Who pays for the capacity, and on what terms.",h:"the operator and its tenants"}]]},
+{id:"connaxion",btn:"Connaxion, Berlin",name:"Connaxion BER01, Berlin",type:"hub",sub:"An interconnection hub on Lützowstraße, central Berlin.",sum:"The networks inside are public; whose screens they reach is a guess. What the building costs its street is not looked up yet.",go:"use:stream",wh:"the networks inside",fog:HUB_FOG,arcs:[["connaxion","local",5,"inf"],["connaxion","de",2,"inf"],["connaxion","eu",1.2,"spec"]],st:[
+[{k:"open",t:"Energy and water: not yet looked up in the national register.",s:["s13"]}],
+[{k:"record",t:"Lützowstraße 105/106, Berlin.",s:["s16"]}],
+[{k:"record",t:"Connaxion, per its PeeringDB facility record.",s:["s16"]}],
+[{k:"record",t:"105 networks listed, including Amazon, Apple, Meta, Cloudflare, Fastly and Deutsche Telekom (checked 7 Dec 2026).",s:["s16"]},{k:"inf",t:"A listed network means its routers are here, not necessarily its computing."}],
+[{k:"inf",t:"Traffic for those networks passes through here, and some keep copies of popular content close to their users."}],
+[{k:"open",t:"Not yet checked."}]]},
+{id:"ntt",btn:"NTT Berlin 1",name:"NTT Berlin 1, Berlin",type:"hub",sub:"A data center on Nonnendammallee, western Berlin.",sum:"The networks inside are public; whose screens they reach is a guess. What the building costs its street is not looked up yet.",go:"use:stream",wh:"the networks inside",fog:HUB_FOG,arcs:[["ntt","local",5,"inf"],["ntt","de",2,"inf"],["ntt","eu",1.2,"spec"]],st:[
+[{k:"open",t:"Energy and water: not yet looked up in the national register.",s:["s13"]}],
+[{k:"record",t:"Nonnendammallee 15, Berlin.",s:["s17"]}],
+[{k:"record",t:"NTT DATA's global data center division, per its PeeringDB facility record.",s:["s17"]}],
+[{k:"record",t:"62 networks listed, including Microsoft, Netflix, Akamai and Deutsche Telekom (checked 7 Dec 2026).",s:["s17"]},{k:"inf",t:"A listed network means its routers are here, not necessarily its computing."}],
+[{k:"inf",t:"Traffic for those networks passes through here; which computing runs here is not listed."}],
+[{k:"open",t:"Not yet checked."}]]},
+{id:"aws",btn:"AWS region (where?)",name:"AWS European Sovereign Cloud",type:"region",sub:"A cloud region announced for Brandenburg, with no public address.",sum:"Here even the start is fog: the customers are public, the place is not.",go:"use:aws",wh:"Amazon",fog:{bb:"The region: somewhere in Brandenburg",eu:"Customers in Europe",de:"Federal agencies"},arcs:[["bb","eu",4,"claim"],["bb","de",2,"claim"]],st:[
+[{k:"miss",t:"No town knows it hosts this region, so no one can weigh its cost.",h:"Amazon",q:"Which towns host the Brandenburg region?"}],
+[{k:"miss",t:"\"Brandenburg\" is as precise as the launch announcements get.",h:"Amazon",s:["s10"]}],
+[{k:"claim",t:"Amazon Web Services. Open since 15 Jan 2026, run separately from other AWS regions, with a €7.8 billion investment announced.",s:["s10","s11"]}],
+[{k:"claim",t:"AWS runs it itself.",s:["s11"]}],
+[{k:"claim",t:"Sold to customers in Europe, including AI services such as Amazon Bedrock and SageMaker. Launch partners include SAP, Mistral AI and NVIDIA.",s:["s10","s11"]}],
+[{k:"claim",t:"Federal agencies use it through existing contracts, per a Tagesspiegel Background headline.",s:["s12"]}]]}
+];
+const BACK=["res:virtus","See what Wustermark has paid"];
+const NOBLD=(who)=>({k:"miss",t:"No building addresses for these regions in the sources checked.",h:who,q:"Which buildings, in which towns, does this region use?"});
+const SPEC={k:"spec",t:"New campuses near Berlin, like Wustermark or Nauen, could be among those buildings. Nobody has said so."};
+const ELSE={k:"spec",t:"It could also run in another European region, or farther away."};
+const NOTOWN={k:"miss",t:"Without the building, there is no town to name.",h:"the cloud provider"};
+const NOPAID={k:"miss",t:"From your side, the cost can't be traced to any town.",h:"the cloud provider and the operators"};
+const SERV=[
+{id:"ai",btn:"AI assistant",name:"An AI assistant",sub:"ChatGPT, Claude, Gemini, Copilot and others.",sum:"Lines reach you from fog on two continents. Which data center answered you is not shown.",go:BACK,wh:"the AI company",fog:{na:"North America?",eu:"Europe?"},arcs:[["na","you",4,"spec"],["eu","you",3,"spec"]],st:[
+[{k:"you",t:"You pay a subscription, or use it for free."}],
+[{k:"claim",t:"AI companies rent computing from several clouds at once. OpenAI's reported deals alone span Microsoft, Oracle, AWS, CoreWeave and Google Cloud.",s:["s21","s22"]}],
+[{k:"miss",t:"Which region answered your question is not shown to you.",h:"the AI company",q:"Where was my request processed?"},{k:"spec",t:"The two fogs on the map, North America and Europe, are guesses, not findings."}],
+[{k:"miss",t:"Which building, and so which town.",h:"the AI company and its cloud providers"}],
+[NOTOWN],[NOPAID]]},
+{id:"aws",btn:"App on AWS",name:"An app that runs on Amazon Web Services",sub:"If the app's maker, or your employer, says it uses AWS.",sum:"The regions are public. Which building, and so which town, is not.",go:BACK,wh:"the app's maker and Amazon",fog:{fra:"AWS Frankfurt region",bb:"AWS sovereign region, Brandenburg",eu:"Other AWS regions?"},arcs:[["fra","you",3,"inf"],["bb","you",2,"inf"],["eu","you",1.5,"spec"]],st:[
+[{k:"you",t:"You pay the app, or your employer does."}],
+[{k:"claim",t:"Amazon Web Services. Apps rarely say which cloud they run on; this step depends on the maker telling you."}],
+[{k:"record",t:"Nearest AWS regions: Frankfurt, and since Jan 2026 the European Sovereign Cloud in Brandenburg.",s:["s18","s10"]},{k:"miss",t:"Which region your app uses.",h:"the app's maker"},ELSE],
+[NOBLD("Amazon"),SPEC],[NOTOWN],[NOPAID]]},
+{id:"google",btn:"App on Google Cloud",name:"An app that runs on Google Cloud",sub:"If the app's maker, or your employer, says it uses Google Cloud.",sum:"The regions are public. Which building, and so which town, is not.",go:BACK,wh:"the app's maker and Google",fog:{ber:"Google Berlin-Brandenburg region",fra:"Google Frankfurt region",eu:"Other Google regions?"},arcs:[["ber","you",2.5,"inf"],["fra","you",2,"inf"],["eu","you",1.5,"spec"]],st:[
+[{k:"you",t:"You pay the app, or your employer does."}],
+[{k:"claim",t:"Google Cloud. Apps rarely say which cloud they run on; this step depends on the maker telling you."}],
+[{k:"record",t:"Google's Berlin-Brandenburg region opened in Aug 2023, a sister to its Frankfurt region.",s:["s19"]},{k:"miss",t:"Which region your app uses.",h:"the app's maker"},ELSE],
+[{k:"claim",t:"Google dropped plans for its own campus south of Berlin's airport; the region stays.",s:["s25"]},NOBLD("Google"),SPEC],[NOTOWN],[NOPAID]]},
+{id:"azure",btn:"App on Azure",name:"An app that runs on Microsoft Azure",sub:"If the app's maker, or your employer, says it uses Azure.",sum:"The regions are public. Which building, and so which town, is not.",go:BACK,wh:"the app's maker and Microsoft",fog:{ber:"Azure Germany North, Berlin",fra:"Azure Germany West Central, Frankfurt",eu:"Other Azure regions?"},arcs:[["ber","you",2.5,"inf"],["fra","you",2,"inf"],["eu","you",1.5,"spec"]],st:[
+[{k:"you",t:"You pay the app, or your employer does."}],
+[{k:"claim",t:"Microsoft Azure. Apps rarely say which cloud they run on; this step depends on the maker telling you."}],
+[{k:"record",t:"Azure's German regions: Germany North in Berlin and Germany West Central in Frankfurt.",s:["s20"]},{k:"miss",t:"Which region your app uses.",h:"the app's maker"},ELSE],
+[{k:"inf",t:"Microsoft's network is listed at NTT Berlin 1. That shows network equipment, not necessarily the region's servers.",s:["s17"]},NOBLD("Microsoft"),SPEC],[NOTOWN],[NOPAID]]},
+{id:"stream",btn:"Streaming & social",name:"Streaming and social apps",sub:"Netflix, Instagram, Apple services and others.",sum:"The one trail that starts at a street address. Its local cost is the step not yet looked up.",go:["res:connaxion","See the buildings"],wh:"the streaming and social companies",fog:{eu:"Elsewhere: the computing behind your feed"},arcs:[["ntt","you",3,"inf"],["connaxion","you",3,"inf"],["eu","you",2,"spec"]],st:[
+[{k:"you",t:"You pay a subscription, or watch ads."}],
+[{k:"record",t:"Their networks are listed in two Berlin buildings: Netflix at NTT Berlin 1; Meta, Apple and Amazon at Connaxion BER01.",s:["s17","s16"]}],
+[{k:"inf",t:"Popular content is often kept close to viewers; the heavy computing behind recommendations runs elsewhere."}],
+[{k:"record",t:"NTT Berlin 1 on Nonnendammallee, and Connaxion BER01 on Lützowstraße.",s:["s17","s16"]}],
+[{k:"record",t:"Berlin.",s:["s16","s17"]}],
+[{k:"open",t:"Energy and water for both buildings: not yet looked up in the national register.",s:["s13"]}]]},
+{id:"fed",btn:"Federal services",name:"Federal public services",sub:"Paid for with your taxes.",sum:"Even with public money, the lines start in fog.",go:BACK,wh:"the agencies and ITZBund",fog:{bb:"AWS sovereign region, Brandenburg",de:"Sovereign AI cloud: where?"},arcs:[["bb","you",2,"claim"],["de","you",2,"claim"]],st:[
+[{k:"you",t:"You pay through taxes."}],
+[{k:"claim",t:"Federal agencies can buy AWS through a framework contract run via the federal IT service ITZBund, reported at up to €235 million through 2028.",s:["s23"]},{k:"claim",t:"A sovereign AI cloud contract of about €250 million went to T-Systems with SAP, and to SVA with Schwarz Digits (May 2026).",s:["s24"]}],
+[{k:"claim",t:"The new AWS sovereign cloud is used through existing contracts, per a headline.",s:["s12"]},{k:"miss",t:"Which agency uses which region.",h:"the agencies and ITZBund"}],
+[{k:"miss",t:"Which buildings host federal workloads.",h:"the providers and ITZBund"}],
+[NOTOWN],
+[{k:"claim",t:"ITZBund refused even total water figures for federal data centers, citing security, as reported.",s:["s15"]},NOPAID]]}
+];
+const WEIGHT=h=>({k:"miss",t:"How much flows along each line. The line weights on the map are illustrative.",h});
+
+/* ---------- page helpers ---------- */
+const $=q=>document.querySelector(q);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
+const ease=t=>1-Math.pow(1-clamp(t),3);
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+let mode="res",cur=SITES[0],sv=SERV[0],notes=[],scene=null,hover=null,hlStop=null,revealT=0;
+try{notes=JSON.parse(localStorage.getItem("hml-notes-v1")||"[]");if(!Array.isArray(notes))notes=[]}catch(e){notes=[]}
+const saveNotes=()=>{try{localStorage.setItem("hml-notes-v1",JSON.stringify(notes))}catch(e){}};
+const sw=k=>`<svg class="sw" viewBox="0 0 22 14" aria-hidden="true"><rect class="k-${k}" x="1" y="1" width="20" height="12"/></svg>`;
+const head=items=>{const ks=items.map(i=>i.k);if(ks[0]==="you")return "you";const strong=ks.some(k=>k==="record"||k==="claim"||k==="res");if(!strong&&ks.includes("miss"))return "miss";for(const k of RANK)if(ks.includes(k))return k;return "open"};
+const fn=ids=>ids.map(s=>`<a class="src" href="#src-${s}" data-src="${s}">${SI[s]}</a>`).join("");
+const itemHTML=it=>it.k==="you"?`<p class="it">${esc(it.t)}</p>`:`<p class="it"><span class="chip">${sw(it.k)}${K[it.k][0]}</span>${esc(it.t)}${it.h?` <span class="held">Held by ${esc(it.h)}.</span>`:""}${fn(it.s||[])}${it.q?`<span class="ask">Question to ask: “${esc(it.q)}”</span>`:""}${it.del!=null?`<button type="button" class="del" data-del="${it.del}">Remove</button>`:""}</p>`;
+const REGS=["s15","s14","s13"];
+const REG=`<div class="reg"><p><b>The state's own register has the same hole.</b> Under the 2023 Energy Efficiency Act, German data centers above 300 kW must report energy and water figures and make them public. Just over 1,000 facilities are thought to be covered. By early July 2026, 482 had reported; when the register went public in August, 319 had published. Large international operators are among the missing, citing trade secrets, and a cabinet bill from June 2026 would write that exception into the law.${fn(REGS)}</p><div class="regbar" role="img" aria-label="Of about 1,000 facilities: 319 published, 163 reported but not public, about 520 not reported"><i class="u-p" style="flex:319"></i><i class="u-r" style="flex:163"></i><i class="u-u" style="flex:518"></i></div><p class="regk"><span><b>319</b> published</span><span><b>163</b> reported, not public</span><span><b>≈520</b> not reported (estimate)</span></p><p class="fine">The 482 and 319 come from different sources and may not count exactly the same set.</p></div>`;
+const NF=id=>`<form class="nf" data-site="${id}"><label>Add what you notice here<textarea name="t" maxlength="400" placeholder="e.g. Lorries on the field road after 10 pm"></textarea></label><div class="nfrow"><select name="k" aria-label="What kind of note"><option>I saw or heard</option><option>I measured</option><option>I wonder</option></select><button type="submit" class="add">Add note</button></div><p class="fine">In this sketch, notes stay on your device. In the full version, they are reviewed, labeled and shared.</p></form>`;
+
+function renderPanel(){
+  const res=mode==="res",names=res?RS:US,o=res?cur:sv,used=new Set();
+  $("#kick").textContent=res?"Starting from a data center":"Starting from you";
+  $("#pname").textContent=o.name;$("#psub").textContent=o.sub;$("#psum").textContent=o.sum;
+  const go=res?[o.go,"Follow it from a user's side"]:o.go;
+  $("#route").innerHTML=o.st.map((items,i)=>{
+    let its=items.slice();
+    if(res&&i===0)its=its.concat(notes.map((n,j)=>({n,j})).filter(x=>x.n.site===o.id).map(x=>({k:"res",t:`Your note (${x.n.kind}, ${x.n.at}): ${x.n.text}`,del:x.j})));
+    if((res&&i===4)||(!res&&i===2))its.push(WEIGHT(o.wh));
+    its.forEach(it=>(it.s||[]).forEach(s=>used.add(s)));
+    let extra="";
+    if((res&&i===0)||(!res&&i===5)){extra+=REG;REGS.forEach(s=>used.add(s))}
+    if(res&&i===0&&o.type!=="region")extra+=NF(o.id);
+    const k=head(its),last=i===o.st.length-1;
+    return `<li class="st${k==="miss"?" gap":""}" data-i="${i}" style="--d:${i}" tabindex="-1"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><circle class="k-${k}" cx="12" cy="12" r="9"/></svg><h3>${names[i]}</h3>${its.map(itemHTML).join("")}${extra}${last?`<button type="button" class="jump" data-go="${go[0]}">${esc(go[1])}</button>`:""}</li>`;
+  }).join("");
+  const ids=[...used].sort((a,b)=>SI[a]-SI[b]);
+  $("#srcsum").textContent=`Sources for this trail (${ids.length})`;
+  $("#srcs").innerHTML=ids.map(id=>{const s=S[SI[id]-1];return `<li value="${SI[id]}" id="src-${id}"><a href="${esc(s[2])}">${esc(s[1])}</a></li>`}).join("");
+}
+
+/* ---------- the map: a dotted night world, a moving camera, fog and light ---------- */
+const lens=$("#lens"),base=$("#base"),fx=$("#fx");
+const RAD=Math.PI/180,TAU=Math.PI*2;
+const merc=(lat,lon)=>[lon*RAD,Math.log(Math.tan(Math.PI/4+clamp(lat,-80,84)*RAD/2))];
+let W=1,H=1,dpr=1,cam={x:0,y:0,k:1},camA=null,camB=null,camT0=0,camDur=1,camV=0,baseV=-1,first=true;
+const IN={lat:52.55,lon:13.14,km:30,r:80,cx:0,cy:0};
+const scr=m=>[W/2+(m[0]-cam.x)*cam.k,H/2-(m[1]-cam.y)*cam.k];
+const P=(lat,lon)=>scr(merc(lat,lon));
+const kmpx=lat=>cam.k/(6371*Math.cos(lat*RAD));
+const inXY=(lat,lon)=>{const s=IN.r/IN.km;return [IN.cx+(lon-IN.lon)*111.32*Math.cos(IN.lat*RAD)*s,IN.cy-(lat-IN.lat)*110.6*s]};
+const PT={virtus:{lat:52.55,lon:12.95,n:"Virtus, Wustermark",s:"Wustermark",o:[0,15]},maincubes:{lat:52.606,lon:12.878,n:"maincubes, Nauen",s:"Nauen",o:[0,-10]},connaxion:{lat:52.5035,lon:13.364,n:"Connaxion BER01",s:"Connaxion",o:[-6,16]},ntt:{lat:52.537,lon:13.26,n:"NTT Berlin 1",s:"NTT",o:[0,-9]},you:{lat:52.52,lon:13.405,n:"You",s:"You",o:[15,-4]}};
+const DCS=["virtus","maincubes","connaxion","ntt"];
+const FOG={local:{lat:52.5,lon:13.15,rx:85,ry:65},bb:{lat:52.4,lon:13.3,rx:150,ry:115},ber:{lat:52.5,lon:13.4,rx:45,ry:35},de:{lat:50.9,lon:9,rx:230,ry:330},fra:{lat:50.11,lon:8.68,rx:55,ry:45},eu:{lat:50,lon:1,rx:800,ry:650},na:{lat:40,lon:-95,rx:2200,ry:1300},far:{lat:50,lon:-32,rx:1400,ry:900,edge:1}};
+const inFog=(f,p)=>{const dx=(p.lon-f.lon)*111.32*Math.cos(f.lat*RAD),dy=(p.lat-f.lat)*110.6;return (dx/f.rx)**2+(dy/f.ry)**2<1};
+
+/* world outline from the map script, decoded once, then a land mask and dot grids */
+const LANDG=[];
+(function(){const g=window.__world;if(!g||!Array.isArray(g.features))return;const sc=g.UTF8Scale||1024,enc=!!g.UTF8Encoding;
+  const dec=(str,off)=>{const out=new Float32Array(str.length);let px=off[0],py=off[1];for(let i=0;i<str.length;i+=2){let x=str.charCodeAt(i)-64,y=str.charCodeAt(i+1)-64;x=(x>>1)^(-(x&1));y=(y>>1)^(-(y&1));x+=px;y+=py;px=x;py=y;out[i]=x/sc;out[i+1]=y/sc}return out};
+  const ring=(r,off)=>enc&&typeof r==="string"?dec(r,off||[0,0]):Float32Array.from([].concat(...r));
+  for(const f of g.features){const gm=f.geometry;if(!gm)continue;const eo=gm.encodeOffsets||[];
+    if(gm.type==="Polygon")LANDG.push(gm.coordinates.map((r,i)=>ring(r,eo[i])));
+    else if(gm.type==="MultiPolygon")gm.coordinates.forEach((p,j)=>LANDG.push(p.map((r,i)=>ring(r,(eo[j]||[])[i]))))}})();
+let MASK=null;
+(function(){if(!LANDG.length)return;const cv=document.createElement("canvas");cv.width=1440;cv.height=720;const c=cv.getContext("2d");if(!c)return;
+  c.fillStyle="#fff";c.beginPath();for(const poly of LANDG)for(const rg of poly){for(let k=0;k<rg.length;k+=2){const x=(rg[k]+180)*4,y=(90-rg[k+1])*4;k?c.lineTo(x,y):c.moveTo(x,y)}c.closePath()}c.fill("evenodd");
+  try{const d=c.getImageData(0,0,1440,720).data;MASK=new Uint8Array(1440*720);for(let i=0;i<MASK.length;i++)MASK[i]=d[i*4+3]>127?1:0}catch(e){MASK=null}})();
+const DOTS={};
+function dots(step){if(DOTS[step])return DOTS[step];const out=[],box=step<.5?[34,72,-26,46]:[-56,80,-180,180];
+  for(let i=0,lat=box[0];lat<=box[1];lat=box[0]+(++i)*step)for(let j=0,lon=box[2];lon<box[3];lon=box[2]+(++j)*step){const ix=Math.floor((lon+180)*4),iy=Math.floor((90-lat)*4);if(MASK[iy*1440+ix]){const m=merc(lat,lon);out.push(m[0],m[1])}}
+  return DOTS[step]=Float32Array.from(out)}
+function drawBase(){
+  const c=base.getContext("2d");if(!c)return;c.setTransform(dpr,0,0,dpr,0,0);
+  const g=c.createRadialGradient(W*.42,H*.5,0,W*.42,H*.5,Math.max(W,H)*.8);g.addColorStop(0,"#1b1020");g.addColorStop(1,"#0d0710");c.fillStyle=g;c.fillRect(0,0,W,H);
+  if(!MASK)return;
+  const ppd=cam.k*RAD;let step=2;for(const s of [.25,.5,1,2])if(s*ppd>=4.2){step=s;break}
+  const D=dots(step),sz=clamp(step*ppd*.3,1,2.2),hx=(W/2+4)/cam.k,hy=(H/2+4)/cam.k,x0=cam.x-hx,x1=cam.x+hx,y0=cam.y-hy,y1=cam.y+hy;
+  c.fillStyle="rgba(205,185,225,.30)";
+  for(let i=0;i<D.length;i+=2){const x=D[i],y=D[i+1];if(x<x0||x>x1||y<y0||y>y1)continue;c.fillRect(W/2+(x-cam.x)*cam.k-sz/2,H/2-(y-cam.y)*cam.k-sz/2,sz,sz)}
+}
+
+/* fog: puffs placed in kilometres, so they stay put while the camera moves */
+const FP={};
+function puffs(id){if(FP[id])return FP[id];const f=FOG[id],n=Math.round(clamp(Math.sqrt(f.rx*f.ry)/12,12,26)),rk=.55*Math.sqrt(f.rx*f.ry/n);
+  let seed=[...id].reduce((h,ch)=>(h*31+ch.charCodeAt(0))%2147483646,7)+1;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const out=[];for(let i=0;i<n;i++){const a=rnd()*TAU,m=Math.sqrt(rnd())*.92;out.push({lat:f.lat+Math.sin(a)*m*f.ry/110.6,lon:f.lon+Math.cos(a)*m*f.rx/(111.32*Math.cos(f.lat*RAD)),rk,v:.7+rnd()*.6,ph:rnd()*TAU})}
+  return FP[id]=out}
+function fogS(id){const f=FOG[id],c=P(f.lat,f.lon),kp=kmpx(f.lat),sx=Math.max(1,22/(f.rx*kp)),sy=Math.max(1,18/(f.ry*kp)),rx=f.rx*kp*sx,ry=f.ry*kp*sy,ps=puffs(id),pr=Math.max(12,1.4*Math.sqrt(rx*ry/ps.length));
+  return {c,rx,ry,ps:ps.map(p=>{const q=P(p.lat,p.lon);return {x:c[0]+(q[0]-c[0])*sx,y:c[1]+(q[1]-c[1])*sy,r:pr*p.v,ph:p.ph}})}}
+function sprite(rgb,stops){const s=document.createElement("canvas");s.width=s.height=128;const c=s.getContext("2d");if(!c)return s;const g=c.createRadialGradient(64,64,0,64,64,64);for(const [p,a] of stops)g.addColorStop(p,`rgba(${rgb},${a})`);c.fillStyle=g;c.fillRect(0,0,128,128);return s}
+const SPR=sprite("179,162,214",[[0,1],[.35,.55],[.7,.14],[1,0]]),SPK=sprite("255,214,224",[[0,1],[.12,.9],[.3,.25],[1,0]]);
+const ROSE="255,143,163",CORE="255,234,239",KA={record:1,claim:.95,inf:.82,spec:.62};
+const F1="600 12.5px Inter, system-ui, sans-serif",F2="400 11px Inter, system-ui, sans-serif";
+
+/* curves */
+function curve(p0,p1,b,up){const mx=(p0[0]+p1[0])/2,my=(p0[1]+p1[1])/2,dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy)||1;let nx=-dy/L,ny=dx/L;if(up&&ny>0){nx=-nx;ny=-ny}return [p0,[mx+nx*L*b,my+ny*L*b],p1]}
+const qpt=(q,u)=>{const v=1-u;return [v*v*q[0][0]+2*v*u*q[1][0]+u*u*q[2][0],v*v*q[0][1]+2*v*u*q[1][1]+u*u*q[2][1]]};
+function qlen(q,u0,u1){let L=0,p=qpt(q,u0);for(let k=1;k<=12;k++){const n=qpt(q,u0+(u1-u0)*k/12);L+=Math.hypot(n[0]-p[0],n[1]-p[1]);p=n}return Math.max(L,1)}
+function seg(p0,p1,b,a0,a1){const q=curve(p0,p1,b,false);return {q,u0:0,u1:1,a0,a1,len:qlen(q,0,1)}}
+const pick=f=>{const n=Math.min(7,f.ps.length),out=[];for(let j=0;j<n;j++){const p=f.ps[Math.floor(j*f.ps.length/n)];out.push([p.x,p.y])}return out};
+function geom(a,FS){
+  const A=PT[a.a]?{xy:P(PT[a.a].lat,PT[a.a].lon)}:{f:FS[a.a]},B=PT[a.b]?{xy:P(PT[a.b].lat,PT[a.b].lon)}:{f:FS[a.b]},g={segsA:[],segsB:[],main:null,routes:[]};
+  if(a.local){const f=A.f||B.f,pt=A.xy||B.xy,inward=!!A.f;for(let j=0;j<10;j++){const p=f.ps[Math.floor(j*f.ps.length/10)],b=j%2?.16:-.16,sg=inward?seg([p.x,p.y],pt,b,0,1):seg(pt,[p.x,p.y],b,1,0);g.segsB.push(sg);g.routes.push([sg])}return g}
+  const pa=A.xy||A.f.c,pb=B.xy||B.f.c,q=curve(pa,pb,.22,true),ta=A.f?.18:0,tb=B.f?.82:1,Sa=qpt(q,ta),Sb=qpt(q,tb);
+  if(A.f)g.segsA=pick(A.f).map((t,j)=>seg(t,Sa,j%2?.2:-.2,0,1));
+  if(B.f)g.segsB=pick(B.f).map((t,j)=>seg(Sb,t,j%2?.2:-.2,1,0));
+  const main={q,u0:ta,u1:tb,a0:1,a1:1,len:qlen(q,ta,tb)};g.main={q,fa:!!A.f,fb:!!B.f,len:Math.hypot(pb[0]-pa[0],pb[1]-pa[1])};
+  const n=Math.max(g.segsA.length,g.segsB.length,1);
+  for(let j=0;j<n;j++){const r=[];if(g.segsA.length)r.push(g.segsA[j%g.segsA.length]);r.push(main);if(g.segsB.length)r.push(g.segsB[j%g.segsB.length]);g.routes.push(r)}
+  return g;
+}
+
+/* scene and camera */
+function build(){
+  const o=mode==="res"?cur:sv,d=first?1:.45;
+  const arcs=o.arcs.map(([a,b,w,k],i)=>{const pa=PT[a],pb=PT[b];return {a,b,w,k,s:(mode==="res"?.35:.75)+d+i*.2,pp:!!(pa&&pb),local:!!((!pa&&pb&&inFog(FOG[a],pb))||(pa&&!pb&&inFog(FOG[b],pa)))}});
+  const fogs=Object.keys(o.fog).map(id=>({id,lab:o.fog[id],ap:Infinity,loc:arcs.some(x=>x.local&&(x.a===id||x.b===id))}));
+  arcs.forEach(a=>fogs.forEach(f=>{if(a.a===f.id)f.ap=Math.min(f.ap,a.s-.35);if(a.b===f.id)f.ap=Math.min(f.ap,a.s+.75)}));
+  fogs.forEach(f=>{if(!isFinite(f.ap))f.ap=0});
+  fogs.sort((x,y)=>FOG[y.id].rx-FOG[x.id].rx);
+  scene={o,arcs,fogs,t0:performance.now()/1000,ends:new Set(o.arcs.flatMap(x=>[x[0],x[1]]))};
+}
+function target(){
+  const pts=[];for(const [a,b] of scene.o.arcs)for(const id of [a,b]){if(PT[id])pts.push(merc(PT[id].lat,PT[id].lon));else if(!FOG[id].edge){const f=FOG[id],dl=f.ry/110.6,dn=f.rx/(111.32*Math.cos(f.lat*RAD));pts.push(merc(f.lat-dl,f.lon-dn),merc(f.lat+dl,f.lon+dn))}}
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const [x,y] of pts){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  const side=W/H>1.15,nar=W<600,pl=nar?22:56,pr=side?IN.r*2+70:22,pt=nar?40:52,pb=side?(nar?28:64):IN.r*2+44;
+  let k=Math.min((W-pl-pr)/Math.max(x1-x0,1e-4),(H-pt-pb)/Math.max(y1-y0,1e-4));k=Math.max(20,Math.min(k,W/.26));
+  return {x:(x0+x1)/2-(pl-pr)/(2*k),y:(y0+y1)/2+(pt-pb)/(2*k),k};
+}
+function setCam(t,dur){if(reduce||dur<=0){cam=t;camB=null;camV++;return}camA={...cam};camB=t;camT0=performance.now()/1000;camDur=dur}
+function hlInfo(){
+  if(!scene)return null;
+  if(hover&&hover.fog){const id=hover.fog,pts=new Set(scene.o.arcs.filter(x=>x[0]===id||x[1]===id).flatMap(x=>[x[0],x[1]]));return {fog:f=>f===id,arc:a=>a.a===id||a.b===id,pt:p=>pts.has(p)}}
+  if(hlStop==null)return null;
+  const i=hlStop,res=mode==="res",side=res?(i<4?0:1):(i===0?1:0),arcsOn=res?i>=4:(i===1||i===2),ids=new Set(scene.o.arcs.map(x=>x[side]));
+  return {fog:f=>ids.has(f),arc:()=>arcsOn,pt:p=>ids.has(p)};
+}
+
+/* drawing */
+function pathQ(c,q,u0,u1){const n=Math.max(6,Math.ceil(30*(u1-u0)));c.beginPath();for(let k=0;k<=n;k++){const p=qpt(q,u0+(u1-u0)*k/n);k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}}
+function glow(c,q,u1,w,stops,amp,dash,Tg){
+  pathQ(c,q,0,u1);c.lineCap="round";c.setLineDash(dash?[7,7]:[]);c.lineDashOffset=dash?-Tg*18:0;
+  for(const [lw,pa,rgb] of [[w*7,.07,ROSE],[w*2.6,.22,ROSE],[w,.95,CORE]]){const g=c.createLinearGradient(q[0][0],q[0][1],q[2][0],q[2][1]);for(const [pos,al] of stops)g.addColorStop(pos,`rgba(${rgb},${clamp(al*pa*amp).toFixed(3)})`);c.strokeStyle=g;c.lineWidth=lw;c.stroke()}
+  c.setLineDash([]);
+}
+function spark(c,p,al,sz){if(al<=0)return;c.globalAlpha=clamp(al);c.drawImage(SPK,p[0]-sz,p[1]-sz,sz*2,sz*2);c.globalAlpha=1}
+function flow(c,routes,tp,np,al,sz){for(let j=0;j<np;j++){const r=routes[(j*3)%routes.length],L=r.reduce((x,sg)=>x+sg.len,0),per=clamp(L/85,1.2,5);let dist=(((tp/per)+j/np)%1)*L;
+  for(const sg of r){if(dist<=sg.len){const u=dist/sg.len;spark(c,qpt(sg.q,sg.u0+(sg.u1-sg.u0)*u),(sg.a0+(sg.a1-sg.a0)*u)*al,sz);break}dist-=sg.len}}}
+function drawArc(c,a,g,T,Tg,hf){
+  const ka=KA[a.k]*hf,wc=.7+a.w*.5,dash=a.k==="spec",t=T-a.s;
+  if(a.pp&&g.main.len<12)return;
+  if(a.local)g.segsB.forEach((sg,j)=>{const p=ease((t-j*.05)/.9);if(p>0)glow(c,sg.q,p,wc*.55,[[0,sg.a0],[1,sg.a1]],ka*.8,dash,Tg)});
+  else{
+    const m=g.main,m0=m.fa?.3:0,pm=ease((t-m0)/.9);
+    g.segsA.forEach((sg,j)=>{const p=ease((t-j*.04)/.5);if(p>0)glow(c,sg.q,p,wc*.42,[[0,0],[1,1]],ka*.55,dash,Tg)});
+    if(pm>0)glow(c,m.q,pm,wc,(m.fa?[[0,0],[.28,1]]:[[0,1]]).concat(m.fb?[[.72,1],[1,0]]:[[1,1]]),ka,dash,Tg);
+    g.segsB.forEach((sg,j)=>{const p=ease((t-m0-.8-j*.04)/.6);if(p>0)glow(c,sg.q,p,wc*.42,[[0,1],[1,0]],ka*.55,dash,Tg)});
+  }
+  const tp=t-(a.local?1:1.6);if(!reduce&&tp>=0)flow(c,g.routes,tp,Math.round(1+a.w*1.1),ka*(dash?.6:1),4+wc*1.6);
+}
+function drawFog(c,s,Tg,al){for(const p of s.ps){const dx=Math.sin(Tg*.21+p.ph)*p.r*.14,dy=Math.cos(Tg*.17+p.ph*1.7)*p.r*.14;c.globalAlpha=clamp(al*(.24+.06*Math.sin(Tg*.6+p.ph)));c.drawImage(SPR,p.x+dx-p.r,p.y+dy-p.r,p.r*2,p.r*2)}c.globalAlpha=1}
+function txt(c,s,x,y,font,fill,align,al){if(al<=0)return;c.font=font;c.textAlign=align;c.globalAlpha=clamp(al);c.lineJoin="round";c.lineWidth=4;c.strokeStyle="rgba(15,9,19,.92)";c.strokeText(s,x,y);c.fillStyle=fill;c.fillText(s,x,y);c.globalAlpha=1}
+function dot(c,x,y,on,hf,rad,Tg,pulse){
+  if(on){c.globalCompositeOperation="lighter";spark(c,[x,y],.9*hf,rad*4);c.globalCompositeOperation="source-over";c.globalAlpha=hf;c.fillStyle="#fff";c.beginPath();c.arc(x,y,rad,0,TAU);c.fill();
+    if(pulse&&!reduce){const ph=(Tg%2.4)/2.4;c.globalAlpha=(1-ph)*.6*hf;c.strokeStyle="rgb(255,143,163)";c.lineWidth=1.2;c.beginPath();c.arc(x,y,rad+2+ph*14,0,TAU);c.stroke()}c.globalAlpha=1}
+  else{c.fillStyle="rgba(243,235,245,.6)";c.beginPath();c.arc(x,y,2.3,0,TAU);c.fill();c.strokeStyle="rgba(243,235,245,.28)";c.lineWidth=1;c.beginPath();c.arc(x,y,5,0,TAU);c.stroke()}
+}
+function fogLabel(c,f,s,al,boxes){
+  const narrow=W<600,l1=f.lab,l2="where exactly: not public",lh=narrow?15:29;
+  c.font=F1;let w=c.measureText(l1).width;c.font=F2;if(!narrow)w=Math.max(w,c.measureText(l2).width);
+  let [x,y0]=s.c,y=y0;if(f.loc)y0+=s.ry+16;else y0-=2;
+  x=clamp(x,8+w/2,Math.max(8+w/2,W-8-w/2));
+  for(const dy of [0,lh,-lh,2*lh,-2*lh,3*lh]){y=clamp(y0+dy,16,H-(narrow?8:22));const b={x0:x-w/2-4,x1:x+w/2+4,y0:y-13,y1:y-13+lh};if(!boxes.some(o=>o.x0<b.x1&&b.x0<o.x1&&o.y0<b.y1&&b.y0<o.y1)){boxes.push(b);break}}
+  txt(c,l1,x,y,F1,"#f3ebf5","center",al);if(!narrow)txt(c,l2,x,y+14,F2,"#c3b6ca","center",al);
+}
+function drawInset(c,T,Tg,hl){
+  const {cx:x0,cy:y0,r}=IN,res=mode==="res",s=r/IN.km,b=P(52.52,13.405),d=Math.hypot(b[0]-x0,b[1]-y0);
+  c.strokeStyle="rgba(243,235,245,.32)";c.lineWidth=1;
+  if(d>r+10){c.setLineDash([3,4]);c.beginPath();c.moveTo(x0+(b[0]-x0)/d*r,y0+(b[1]-y0)/d*r);c.lineTo(b[0],b[1]);c.stroke();c.setLineDash([]);c.beginPath();c.arc(b[0],b[1],7,0,TAU);c.stroke()}
+  c.save();c.beginPath();c.arc(x0,y0,r,0,TAU);c.fillStyle="rgba(20,11,25,.95)";c.fill();c.clip();
+  const [bx,by]=inXY(52.515,13.40),gr=c.createRadialGradient(bx,by,0,bx,by,19*s);gr.addColorStop(0,"rgba(243,235,245,.10)");gr.addColorStop(1,"rgba(243,235,245,0)");c.fillStyle=gr;c.beginPath();c.arc(bx,by,19*s,0,TAU);c.fill();
+  c.globalCompositeOperation="lighter";
+  for(const a of scene.arcs){if(!a.local&&!a.pp)continue;const hf=hl&&!hl.arc(a)?.25:1,ka=KA[a.k]*hf,dash=a.k==="spec",t=T-a.s,segs=[];
+    if(a.local){const pid=PT[a.a]?a.a:a.b,inward=!PT[a.a],p=inXY(PT[pid].lat,PT[pid].lon);for(let j=0;j<8;j++){const an=j/8*TAU+.4,q=[x0+Math.sin(an)*r*1.08,y0-Math.cos(an)*r*1.08];segs.push(inward?seg(q,p,j%2?.15:-.15,0,1):seg(p,q,j%2?.15:-.15,1,0))}}
+    else segs.push(seg(inXY(PT[a.a].lat,PT[a.a].lon),inXY(PT[a.b].lat,PT[a.b].lon),.35,1,1));
+    segs.forEach((sg,j)=>{const pr=ease((t-j*.05)/.9);if(pr>0)glow(c,sg.q,pr,a.local?.8:1.4,[[0,sg.a0],[1,sg.a1]],ka*(a.local?.7:1),dash,Tg)});
+    if(!reduce&&t>1)flow(c,segs.map(x=>[x]),t-1,a.local?6:3,ka,6);
+  }
+  c.globalCompositeOperation="source-over";
+  for(const id of res?DCS:DCS.concat("you")){const [x,y]=inXY(PT[id].lat,PT[id].lon),on=scene.ends.has(id),hf=hl&&on&&!hl.pt(id)?.4:1;
+    dot(c,x,y,on,hf,id==="you"?4:3,Tg,res&&cur.id===id)}
+  c.restore();
+  txt(c,"Berlin",bx+8,by-17,"italic 400 10.5px Inter, system-ui, sans-serif","#9d90a5","center",1);
+  for(const id of res?DCS:DCS.concat("you")){const [x,y]=inXY(PT[id].lat,PT[id].lon),on=scene.ends.has(id),hf=hl&&on&&!hl.pt(id)?.4:1;
+    txt(c,PT[id].s,x+PT[id].o[0],y+PT[id].o[1],on?"600 11px Inter, system-ui, sans-serif":"500 10.5px Inter, system-ui, sans-serif",on?"#f3ebf5":"#a99cb1","center",hf)}
+  c.beginPath();c.arc(x0,y0,r,0,TAU);c.strokeStyle="rgba(243,235,245,.35)";c.stroke();
+  txt(c,"Close up: west of Berlin",x0,y0-r-9,"500 11px Inter, system-ui, sans-serif","#bcafc3","center",1);
+  const sb=10*s;c.strokeStyle="rgba(243,235,245,.5)";c.beginPath();c.moveTo(x0-sb/2,y0+r-13);c.lineTo(x0+sb/2,y0+r-13);c.stroke();
+  txt(c,"10 km",x0,y0+r-17,"500 9.5px Inter, system-ui, sans-serif","#9d90a5","center",1);
+}
+function frame(){
+  if(!scene)return;
+  const now=performance.now()/1000;
+  if(camB){const t=clamp((now-camT0)/camDur),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;cam={x:camA.x+(camB.x-camA.x)*e,y:camA.y+(camB.y-camA.y)*e,k:Math.exp(Math.log(camA.k)+(Math.log(camB.k)-Math.log(camA.k))*e)};camV++;if(t>=1){cam=camB;camB=null}}
+  if(baseV!==camV){drawBase();baseV=camV}
+  const c=fx.getContext("2d");if(!c)return;
+  const T=reduce?99:now-scene.t0,Tg=reduce?0:now,hl=hlInfo(),FS={};
+  for(const f of scene.fogs)FS[f.id]=fogS(f.id);
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  for(const f of scene.fogs){const al=ease((T-f.ap)/.9)*(hl&&!hl.fog(f.id)?.35:1)*(hover&&hover.fog===f.id?1.5:1);if(al>0)drawFog(c,FS[f.id],Tg,al)}
+  c.globalCompositeOperation="lighter";
+  for(const a of scene.arcs)drawArc(c,a,geom(a,FS),T,Tg,hl&&!hl.arc(a)?.25:1);
+  c.globalCompositeOperation="source-over";
+  for(const id of scene.ends)if(PT[id]){const [x,y]=P(PT[id].lat,PT[id].lon);dot(c,x,y,true,hl&&!hl.pt(id)?.35:1,id==="you"?4.5:3.4,Tg,mode==="res")}
+  const lp=mode==="res"?(cur.type!=="region"?cur.id:null):"you";
+  const boxes=[];
+  if(lp){const [x,y]=P(PT[lp].lat,PT[lp].lon),l=mode==="res"?PT[lp].n:"You";c.font="600 12.5px Inter, system-ui, sans-serif";const w=c.measureText(l).width,right=x+12+w>W-8,lx=right?x-12:x+12;txt(c,l,lx,y-10,"600 12.5px Inter, system-ui, sans-serif","#fff",right?"right":"left",1);boxes.push({x0:right?lx-w-4:lx-4,x1:right?lx+4:lx+w+4,y0:y-24,y1:y-4})}
+  for(const f of scene.fogs.slice().sort((p,q)=>FOG[p.id].rx-FOG[q.id].rx))fogLabel(c,f,FS[f.id],ease((T-f.ap-.3)/.6)*(hl&&!hl.fog(f.id)?.45:1),boxes);
+  drawInset(c,T,Tg,hl);
+  if(!reduce)requestAnimationFrame(frame);
+}
+const kick=()=>{if(reduce)frame()};
+function layout(){
+  const r=lens.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);dpr=Math.min(2,window.devicePixelRatio||1);
+  for(const cv of [base,fx]){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const side=W/H>1.15;IN.r=W<600?54:clamp(Math.min(W,H)*.14,64,96);
+  IN.cx=W-IN.r-(side?30:16);IN.cy=H-IN.r-(side?40:22)
+  if(scene){const t=target();if(camB)camB=t;else{cam=t;camV++}}
+  baseV=-1;kick();
+}
+function hit(x,y){
+  for(const id of mode==="res"?DCS:DCS.concat("you")){const p=inXY(PT[id].lat,PT[id].lon);if(Math.hypot(x-p[0],y-p[1])<11)return {pt:id}}
+  if(Math.hypot(x-IN.cx,y-IN.cy)<IN.r)return null;
+  for(const id of scene.ends)if(PT[id]){const p=P(PT[id].lat,PT[id].lon);if(Math.hypot(x-p[0],y-p[1])<12)return {pt:id}}
+  const fs=scene.fogs.map(f=>[f.id,fogS(f.id)]).sort((a,b)=>a[1].rx-b[1].rx);
+  for(const [id,s] of fs){const dx=(x-s.c[0])/s.rx,dy=(y-s.c[1])/s.ry;if(dx*dx+dy*dy<=1.25)return {fog:id}}
+  return null;
+}
+function focusStop(i){const li=document.querySelector(`#route [data-i="${i}"]`);if(!li)return;li.scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest"});li.classList.add("flash");setTimeout(()=>li.classList.remove("flash"),1400)}
+
+function render(){
+  document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+  const res=mode==="res",list=res?SITES:SERV,sel=res?cur:sv;
+  $("#chips").innerHTML=`<span class="pick" id="pick">${res?"Pick a data center":"Pick what you use"}</span>`+list.map(s=>`<button type="button" data-id="${s.id}" aria-pressed="${s===sel}">${esc(s.btn)}</button>`).join("");
+  hover=null;hlStop=null;
+  const panel=$("#panel");panel.classList.remove("in");renderPanel();panel.scrollTop=0;
+  build();
+  if(first){const m=merc(52.55,13.15);cam={x:m[0],y:m[1],k:W/.045};camV++}
+  setCam(target(),first?2.4:1.4);
+  clearTimeout(revealT);revealT=setTimeout(()=>panel.classList.add("in"),reduce?0:((res?1500:1900)+(first?600:0)));
+  first=false;
+  const labs=Object.values(sel.fog).join("; "),pts=sel.arcs.map(x=>x[0]).filter(id=>PT[id]).map(id=>PT[id].n);
+  fx.setAttribute("aria-label",res?`A night map of the world. Lines of light leave ${sel.type==="region"?"a fog over Brandenburg":sel.name} and end in fog: ${labs}. A close-up circle shows the data centers west of Berlin.`:`A night map of the world. Lines of light reach you in Berlin out of fog: ${labs}${pts.length?`; and from two buildings in Berlin: ${pts.join(" and ")}`:""}.`);
+  try{history.replaceState(null,"",`#${mode}:${sel.id}`)}catch(e){}
+  kick();
+}
+
+$("#legend").innerHTML=Object.entries(K).map(([k,[n,d]])=>`<li>${sw(k)}<span><b>${n}</b>: ${d}</span></li>`).join("");
+$("#modes").addEventListener("click",e=>{const b=e.target.closest(".mode");if(!b||b.dataset.mode===mode)return;mode=b.dataset.mode;render()});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(mode==="res")cur=SITES.find(s=>s.id===b.dataset.id)||cur;else sv=SERV.find(s=>s.id===b.dataset.id)||sv;render()});
+fx.addEventListener("pointermove",e=>{if(!scene)return;const r=fx.getBoundingClientRect(),h=hit(e.clientX-r.left,e.clientY-r.top),was=hover&&(hover.fog||hover.pt),now=h&&(h.fog||h.pt);fx.style.cursor=h&&(h.fog||h.pt!=="you")?"pointer":"";if(was!==now){hover=h;kick()}});
+fx.addEventListener("pointerleave",()=>{hover=null;fx.style.cursor="";kick()});
+fx.addEventListener("click",e=>{if(!scene)return;const r=fx.getBoundingClientRect(),h=hit(e.clientX-r.left,e.clientY-r.top);if(!h)return;
+  if(h.pt&&h.pt!=="you"){mode="res";cur=SITES.find(s=>s.id===h.pt)||cur;render();return}
+  if(h.fog)focusStop(mode==="res"?4:2)});
+const route=$("#route");
+route.addEventListener("mouseover",e=>{const li=e.target.closest(".st");const i=li?+li.dataset.i:null;if(i!==hlStop){hlStop=i;kick()}});
+route.addEventListener("mouseleave",()=>{hlStop=null;kick()});
+route.addEventListener("focusin",e=>{const li=e.target.closest(".st");if(li){hlStop=+li.dataset.i;kick()}});
+route.addEventListener("focusout",()=>{hlStop=null;kick()});
+document.addEventListener("click",e=>{
+  const a=e.target.closest("a.src");
+  if(a){e.preventDefault();const box=$("#srcbox");box.open=true;const li=document.getElementById("src-"+a.dataset.src);if(li){li.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});li.classList.add("flash");setTimeout(()=>li.classList.remove("flash"),1600)}return}
+  const g=e.target.closest("[data-go]");
+  if(g){const [m,id]=g.dataset.go.split(":");if(m==="res"){mode="res";cur=SITES.find(s=>s.id===id)||cur}else{mode="use";sv=SERV.find(s=>s.id===id)||sv}render();$(".stage").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});return}
+  const d=e.target.closest("[data-del]");
+  if(d){notes.splice(+d.dataset.del,1);saveNotes();renderPanel()}
+});
+route.addEventListener("submit",e=>{const f=e.target.closest(".nf");if(!f)return;e.preventDefault();const text=f.t.value.trim();if(!text)return;notes.push({site:f.dataset.site,kind:f.k.value,text,at:new Date().toLocaleDateString()});saveNotes();renderPanel()});
+const hm=/^#(res|use):(\w+)/.exec(location.hash||"");
+if(hm){mode=hm[1];if(mode==="res")cur=SITES.find(s=>s.id===hm[2])||cur;else sv=SERV.find(s=>s.id===hm[2])||sv}
+layout();render();
+if(window.ResizeObserver)new ResizeObserver(layout).observe(lens);else window.addEventListener("resize",layout);
+if(!reduce)requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
