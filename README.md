@@ -2,7 +2,7 @@
 
 **Live page:** https://zen-lizhen.github.io/havelland-missing-links/
 
-A concept sketch for a community observatory west of Berlin. It is a night map with two ways in:
+An early prototype of a community observatory west of Berlin. It is a night map with two ways in:
 
 - **I live near a data center.** Pick a site in Wustermark, Nauen or Berlin. Lines of light leave it and fade into fog, because who it powers is not public.
 - **I use AI and the cloud.** Pick a service. Lines reach you out of fog, because which building and which town serve you is not public.

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Havelland Missing Links</title>
-<meta name="description" content="A concept sketch for a community observatory west of Berlin: a night map that follows AI and cloud services toward the data centers and towns behind them, and shows where the public record breaks.">
+<meta name="description" content="An early prototype of a community observatory west of Berlin: a night map that follows AI and cloud services toward the data centers and towns behind them, and shows where the public record breaks.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Follow the cloud down to the ground">
-<meta property="og:description" content="A concept sketch for a community observatory west of Berlin: a night map that follows AI and cloud services toward the data centers and towns behind them, and shows where the public record breaks.">
+<meta property="og:description" content="An early prototype of a community observatory west of Berlin: a night map that follows AI and cloud services toward the data centers and towns behind them, and shows where the public record breaks.">
 <meta property="og:url" content="https://zen-lizhen.github.io/havelland-missing-links/">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -123,7 +123,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible
 <div class="app">
 <section class="stage" aria-label="Map">
 <header class="bar">
-<div><h1>Follow the cloud down to the ground</h1><p class="note">Concept sketch for a community observatory west of Berlin. Facts as of 7 December 2026; positions approximate.</p></div>
+<div><h1>Follow the cloud down to the ground</h1><p class="note">Early prototype of a community observatory west of Berlin. Facts as of 7 December 2026; positions approximate.</p></div>
 <div class="modes" id="modes" role="group" aria-label="Start from">
 <button type="button" class="mode" data-mode="res" aria-pressed="true">I live near a data center</button>
 <button type="button" class="mode" data-mode="use" aria-pressed="false">I use AI and the cloud</button>
@@ -150,7 +150,7 @@ button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible
 <ol class="route" id="route"></ol>
 <details class="more"><summary>How to read the trail</summary><ul class="legend" id="legend"></ul></details>
 <details class="more" id="srcbox"><summary id="srcsum">Sources</summary><ol id="srcs"></ol></details>
-<p class="foot">Concept sketch built from the public sources listed. Not affiliated with any company or organization named.</p>
+<p class="foot">Early prototype built from the public sources listed. Not affiliated with any company or organization named.</p>
 </aside>
 </div>
 <script>window.echarts={registerMap:function(n,g){window.__world=g}};</script>
@@ -290,7 +290,7 @@ const fn=ids=>ids.map(s=>`<a class="src" href="#src-${s}" data-src="${s}">${SI[s
 const itemHTML=it=>it.k==="you"?`<p class="it">${esc(it.t)}</p>`:`<p class="it"><span class="chip">${sw(it.k)}${K[it.k][0]}</span>${esc(it.t)}${it.h?` <span class="held">Held by ${esc(it.h)}.</span>`:""}${fn(it.s||[])}${it.q?`<span class="ask">Question to ask: “${esc(it.q)}”</span>`:""}${it.del!=null?`<button type="button" class="del" data-del="${it.del}">Remove</button>`:""}</p>`;
 const REGS=["s15","s14","s13"];
 const REG=`<div class="reg"><p><b>The state's own register has the same hole.</b> Under the 2023 Energy Efficiency Act, German data centers above 300 kW must report energy and water figures and make them public. Just over 1,000 facilities are thought to be covered. By early July 2026, 482 had reported; when the register went public in August, 319 had published. Large international operators are among the missing, citing trade secrets, and a cabinet bill from June 2026 would write that exception into the law.${fn(REGS)}</p><div class="regbar" role="img" aria-label="Of about 1,000 facilities: 319 published, 163 reported but not public, about 520 not reported"><i class="u-p" style="flex:319"></i><i class="u-r" style="flex:163"></i><i class="u-u" style="flex:518"></i></div><p class="regk"><span><b>319</b> published</span><span><b>163</b> reported, not public</span><span><b>≈520</b> not reported (estimate)</span></p><p class="fine">The 482 and 319 come from different sources and may not count exactly the same set.</p></div>`;
-const NF=id=>`<form class="nf" data-site="${id}"><label>Add what you notice here<textarea name="t" maxlength="400" placeholder="e.g. Lorries on the field road after 10 pm"></textarea></label><div class="nfrow"><select name="k" aria-label="What kind of note"><option>I saw or heard</option><option>I measured</option><option>I wonder</option></select><button type="submit" class="add">Add note</button></div><p class="fine">In this sketch, notes stay on your device. In the full version, they are reviewed, labeled and shared.</p></form>`;
+const NF=id=>`<form class="nf" data-site="${id}"><label>Add what you notice here<textarea name="t" maxlength="400" placeholder="e.g. Lorries on the field road after 10 pm"></textarea></label><div class="nfrow"><select name="k" aria-label="What kind of note"><option>I saw or heard</option><option>I measured</option><option>I wonder</option></select><button type="submit" class="add">Add note</button></div><p class="fine">In this prototype, notes stay on your device. In the full version, they are reviewed, labeled and shared.</p></form>`;
 
 function renderPanel(){
   const res=mode==="res",names=res?RS:US,o=res?cur:sv,used=new Set();
